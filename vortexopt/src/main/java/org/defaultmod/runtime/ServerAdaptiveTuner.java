@@ -10,7 +10,7 @@ public final class ServerAdaptiveTuner {
     private ServerAdaptiveTuner() {}
 
     public static void onServerTick() {
-        if (!DefaultConfig.serverAdaptiveEnabled) return;
+    if (!DefaultConfig.Server.Adaptive.enabled) return;
         long now = System.nanoTime();
         long prev = lastTickNs;
         lastTickNs = now;
@@ -22,17 +22,17 @@ public final class ServerAdaptiveTuner {
         try {
             org.defaultmod.runtime.PerfHistory.pushTps(tps);
         } catch (Throwable ignored) {}
-        double err = DefaultConfig.serverAdaptiveTargetTps - tps; // positive if below target
-        double norm = err / Math.max(1.0, DefaultConfig.serverAdaptiveTargetTps);
-        double range = Math.max(0.0, DefaultConfig.serverAdaptiveMaxExtraDrop - DefaultConfig.serverAdaptiveMinExtraDrop);
-        double delta = DefaultConfig.serverAdaptiveResponse * norm * range;
-        double next = clamp(extraDrop + delta, DefaultConfig.serverAdaptiveMinExtraDrop, DefaultConfig.serverAdaptiveMaxExtraDrop);
+    double err = DefaultConfig.Server.Adaptive.targetTps - tps; // positive if below target
+    double norm = err / Math.max(1.0, DefaultConfig.Server.Adaptive.targetTps);
+    double range = Math.max(0.0, DefaultConfig.Server.Adaptive.maxExtraDrop - DefaultConfig.Server.Adaptive.minExtraDrop);
+    double delta = DefaultConfig.Server.Adaptive.response * norm * range;
+    double next = clamp(extraDrop + delta, DefaultConfig.Server.Adaptive.minExtraDrop, DefaultConfig.Server.Adaptive.maxExtraDrop);
         double alpha = 0.25;
         extraDrop = alpha * next + (1 - alpha) * extraDrop;
 
-        if (DefaultConfig.metricsEnabled) {
+    if (DefaultConfig.Metrics.enabled) {
             if (lastLogNs == 0L) lastLogNs = now;
-            if ((now - lastLogNs) / 1_000_000_000.0 >= DefaultConfig.metricsServerLogSeconds) {
+        if ((now - lastLogNs) / 1_000_000_000.0 >= DefaultConfig.Metrics.serverLogSeconds) {
                 lastLogNs = now;
                 long bursts = org.defaultmod.runtime.Metrics.serverParticleBurstsDropped.getAndSet(0);
                 long scaled = org.defaultmod.runtime.Metrics.serverParticlesScaled.getAndSet(0);
@@ -43,7 +43,7 @@ public final class ServerAdaptiveTuner {
     }
 
     public static double getExtraDrop() {
-        return DefaultConfig.serverAdaptiveEnabled ? clamp(extraDrop, DefaultConfig.serverAdaptiveMinExtraDrop, DefaultConfig.serverAdaptiveMaxExtraDrop) : 0.0;
+    return DefaultConfig.Server.Adaptive.enabled ? clamp(extraDrop, DefaultConfig.Server.Adaptive.minExtraDrop, DefaultConfig.Server.Adaptive.maxExtraDrop) : 0.0;
     }
 
     private static double clamp(double v, double lo, double hi) {

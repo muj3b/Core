@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class LivingEntityClientTickMixin {
     @Inject(method = "tick()V", at = @At("HEAD"), cancellable = true, require = 0)
     private void default$maybeSkipClientTick(CallbackInfo ci) {
-        if (!org.defaultmod.config.DefaultConfig.clientEntityTickThrottleEnabled) return;
+    if (!org.defaultmod.config.DefaultConfig.Client.Entity.Tick.throttleEnabled) return;
         MinecraftClient mc = MinecraftClient.getInstance();
         if (mc == null || mc.isPaused() || mc.getCameraEntity() == null || mc.world == null) return;
         LivingEntity e = (LivingEntity) (Object) this;
@@ -26,12 +26,12 @@ public abstract class LivingEntityClientTickMixin {
         double dist2 = dx*dx + dy*dy + dz*dz;
         boolean behind = (dx*look.x + dy*look.y + dz*look.z) < 0.0;
 
-        if (behind && Math.random() < org.defaultmod.config.DefaultConfig.clientEntityOffscreenSkipChance) {
+    if (behind && Math.random() < org.defaultmod.config.DefaultConfig.Client.Entity.Tick.offscreenSkipChance) {
             ci.cancel();
             return;
         }
-        double fd = org.defaultmod.config.DefaultConfig.clientEntityFarDistance;
-        if (dist2 > fd*fd && Math.random() < org.defaultmod.config.DefaultConfig.clientEntityFarSkipChance) {
+    double fd = org.defaultmod.config.DefaultConfig.Client.Entity.Tick.farDistance;
+    if (dist2 > fd*fd && Math.random() < org.defaultmod.config.DefaultConfig.Client.Entity.Tick.farSkipChance) {
             ci.cancel();
         }
     }

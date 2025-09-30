@@ -24,19 +24,19 @@ public class DefaultSettingsScreen extends Screen {
         int w = 300;
         int h = 20;
 
-        this.addDrawableChild(ButtonWidget.builder(toggleLabel("Particles", DefaultConfig.particleBudgetingEnabled), b -> {
-            DefaultConfig.particleBudgetingEnabled = !DefaultConfig.particleBudgetingEnabled;
-            b.setMessage(toggleLabel("Particles", DefaultConfig.particleBudgetingEnabled));
+    this.addDrawableChild(ButtonWidget.builder(toggleLabel("Particles", DefaultConfig.Client.Particles.enabled), b -> {
+        DefaultConfig.Client.Particles.enabled = !DefaultConfig.Client.Particles.enabled;
+        b.setMessage(toggleLabel("Particles", DefaultConfig.Client.Particles.enabled));
         }).dimensions(x, y, w, h).build());
         y += 24;
 
-        this.addDrawableChild(new SimpleSlider(x, y, w, h, Text.literal("Particle Budget"), 100, 4000, DefaultConfig.maxNewParticlesPerSecond, v -> {
-            DefaultConfig.maxNewParticlesPerSecond = (int) v;
+    this.addDrawableChild(new SimpleSlider(x, y, w, h, Text.literal("Particle Budget"), 100, 4000, DefaultConfig.Client.Particles.maxNewPerSecond, v -> {
+        DefaultConfig.Client.Particles.maxNewPerSecond = v;
         }));
         y += 24;
 
-        this.addDrawableChild(new SimpleSlider(x, y, w, h, Text.literal("Drop Fraction"), 0, 100, (int) (DefaultConfig.dropFraction * 100), v -> {
-            DefaultConfig.dropFraction = v / 100.0;
+    this.addDrawableChild(new SimpleSlider(x, y, w, h, Text.literal("Drop Fraction"), 0, 100, (int) (DefaultConfig.Client.Particles.dropFraction * 100), v -> {
+        DefaultConfig.Client.Particles.dropFraction = v / 100.0;
         }));
         y += 24;
 
@@ -46,28 +46,28 @@ public class DefaultSettingsScreen extends Screen {
         }).dimensions(x, y, w, h).build());
         y += 24;
 
-        this.addDrawableChild(ButtonWidget.builder(toggleLabel("Adaptive FPS", DefaultConfig.adaptiveEnabled), b -> {
-            DefaultConfig.adaptiveEnabled = !DefaultConfig.adaptiveEnabled;
-            b.setMessage(toggleLabel("Adaptive FPS", DefaultConfig.adaptiveEnabled));
+    this.addDrawableChild(ButtonWidget.builder(toggleLabel("Adaptive FPS", DefaultConfig.Client.Adaptive.enabled), b -> {
+        DefaultConfig.Client.Adaptive.enabled = !DefaultConfig.Client.Adaptive.enabled;
+        b.setMessage(toggleLabel("Adaptive FPS", DefaultConfig.Client.Adaptive.enabled));
         }).dimensions(x, y, w, h).build());
         y += 24;
 
-        this.addDrawableChild(new SimpleSlider(x, y, w, h, Text.literal("Target FPS"), 20, 240, DefaultConfig.adaptiveTargetFps, v -> {
-            DefaultConfig.adaptiveTargetFps = (int) v;
+    this.addDrawableChild(new SimpleSlider(x, y, w, h, Text.literal("Target FPS"), 20, 240, DefaultConfig.Client.Adaptive.targetFps, v -> {
+        DefaultConfig.Client.Adaptive.targetFps = v;
         }));
         y += 24;
 
         // More particle heuristics
-        this.addDrawableChild(new SimpleSlider(x, y, w, h, Text.literal("Max Particle Distance"), 16, 256, (int) DefaultConfig.particleMaxDistance, v -> {
-            DefaultConfig.particleMaxDistance = v;
+    this.addDrawableChild(new SimpleSlider(x, y, w, h, Text.literal("Max Particle Distance"), 16, 256, (int) DefaultConfig.Client.Particles.maxDistance, v -> {
+        DefaultConfig.Client.Particles.maxDistance = v;
         }));
         y += 24;
-        this.addDrawableChild(new SimpleSlider(x, y, w, h, Text.literal("Offscreen Bonus Drop (% )"), 0, 100, (int) (DefaultConfig.particleOffscreenBonusDrop * 100), v -> {
-            DefaultConfig.particleOffscreenBonusDrop = v / 100.0;
+    this.addDrawableChild(new SimpleSlider(x, y, w, h, Text.literal("Offscreen Bonus Drop (% )"), 0, 100, (int) (DefaultConfig.Client.Particles.offscreenBonusDrop * 100), v -> {
+        DefaultConfig.Client.Particles.offscreenBonusDrop = v / 100.0;
         }));
         y += 24;
-        this.addDrawableChild(new SimpleSlider(x, y, w, h, Text.literal("Distance Bonus Drop (% )"), 0, 100, (int) (DefaultConfig.particleDistanceBonusDrop * 100), v -> {
-            DefaultConfig.particleDistanceBonusDrop = v / 100.0;
+    this.addDrawableChild(new SimpleSlider(x, y, w, h, Text.literal("Distance Bonus Drop (% )"), 0, 100, (int) (DefaultConfig.Client.Particles.distanceBonusDrop * 100), v -> {
+        DefaultConfig.Client.Particles.distanceBonusDrop = v / 100.0;
         }));
         y += 24;
 

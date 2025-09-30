@@ -81,23 +81,23 @@ public final class DefaultHud {
     public static void editAdjust(int dir) {
         if (!editMode) return;
         switch (editIndex) {
-            case 0 -> org.defaultmod.config.DefaultConfig.dropFraction = clamp01(org.defaultmod.config.DefaultConfig.dropFraction + dir*0.05);
-            case 1 -> org.defaultmod.config.DefaultConfig.maxNewParticlesPerSecond = clampInt(org.defaultmod.config.DefaultConfig.maxNewParticlesPerSecond + dir*100, 0, 10000);
-            case 2 -> org.defaultmod.config.DefaultConfig.particleMaxDistance = clampDouble(org.defaultmod.config.DefaultConfig.particleMaxDistance + dir*4, 8, 512);
-            case 3 -> org.defaultmod.config.DefaultConfig.particleOffscreenBonusDrop = clamp01(org.defaultmod.config.DefaultConfig.particleOffscreenBonusDrop + dir*0.05);
-            case 4 -> org.defaultmod.config.DefaultConfig.particleDistanceBonusDrop = clamp01(org.defaultmod.config.DefaultConfig.particleDistanceBonusDrop + dir*0.05);
-            case 5 -> org.defaultmod.config.DefaultConfig.adaptiveEnabled = !org.defaultmod.config.DefaultConfig.adaptiveEnabled;
+        case 0 -> org.defaultmod.config.DefaultConfig.Client.Particles.dropFraction = clamp01(org.defaultmod.config.DefaultConfig.Client.Particles.dropFraction + dir*0.05);
+        case 1 -> org.defaultmod.config.DefaultConfig.Client.Particles.maxNewPerSecond = clampInt(org.defaultmod.config.DefaultConfig.Client.Particles.maxNewPerSecond + dir*100, 0, 10000);
+        case 2 -> org.defaultmod.config.DefaultConfig.Client.Particles.maxDistance = clampDouble(org.defaultmod.config.DefaultConfig.Client.Particles.maxDistance + dir*4, 8, 512);
+        case 3 -> org.defaultmod.config.DefaultConfig.Client.Particles.offscreenBonusDrop = clamp01(org.defaultmod.config.DefaultConfig.Client.Particles.offscreenBonusDrop + dir*0.05);
+        case 4 -> org.defaultmod.config.DefaultConfig.Client.Particles.distanceBonusDrop = clamp01(org.defaultmod.config.DefaultConfig.Client.Particles.distanceBonusDrop + dir*0.05);
+        case 5 -> org.defaultmod.config.DefaultConfig.Client.Adaptive.enabled = !org.defaultmod.config.DefaultConfig.Client.Adaptive.enabled;
         }
     }
 
     private static String[] currentEditLines() {
         return new String[] {
-            String.format("Drop fraction: %.2f", org.defaultmod.config.DefaultConfig.dropFraction),
-            String.format("Particle budget: %d/s", org.defaultmod.config.DefaultConfig.maxNewParticlesPerSecond),
-            String.format("Max particle distance: %.1f", org.defaultmod.config.DefaultConfig.particleMaxDistance),
-            String.format("Offscreen bonus drop: %.2f", org.defaultmod.config.DefaultConfig.particleOffscreenBonusDrop),
-            String.format("Distance bonus drop: %.2f", org.defaultmod.config.DefaultConfig.particleDistanceBonusDrop),
-            String.format("Adaptive FPS: %s", org.defaultmod.config.DefaultConfig.adaptiveEnabled ? "On" : "Off")
+        String.format("Drop fraction: %.2f", org.defaultmod.config.DefaultConfig.Client.Particles.dropFraction),
+        String.format("Particle budget: %d/s", org.defaultmod.config.DefaultConfig.Client.Particles.maxNewPerSecond),
+        String.format("Max particle distance: %.1f", org.defaultmod.config.DefaultConfig.Client.Particles.maxDistance),
+        String.format("Offscreen bonus drop: %.2f", org.defaultmod.config.DefaultConfig.Client.Particles.offscreenBonusDrop),
+        String.format("Distance bonus drop: %.2f", org.defaultmod.config.DefaultConfig.Client.Particles.distanceBonusDrop),
+        String.format("Adaptive FPS: %s", org.defaultmod.config.DefaultConfig.Client.Adaptive.enabled ? "On" : "Off")
         };
     }
 

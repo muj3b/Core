@@ -11,7 +11,7 @@ import org.defaultmod.config.DefaultConfig;
 public abstract class LivingEntitySprintingParticlesMixin {
     @Inject(method = "spawnSprintingParticles()V", at = @At("HEAD"), cancellable = true, require = 0)
     private void vortexopt$disableSprintingParticles(CallbackInfo ci) {
-        if (DefaultConfig.serverDisableSprintingParticles) {
+    if (DefaultConfig.Server.Particles.disableSprinting) {
             ci.cancel();
         }
     }

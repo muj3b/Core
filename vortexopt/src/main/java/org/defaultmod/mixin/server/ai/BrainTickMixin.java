@@ -15,10 +15,10 @@ public abstract class BrainTickMixin {
 
     @Inject(method = "tick(Lnet/minecraft/server/world/ServerWorld;Lnet/minecraft/entity/LivingEntity;)V", at = @At("HEAD"), cancellable = true, require = 0)
     private void vortexopt$maybeThrottle(ServerWorld world, LivingEntity entity, CallbackInfo ci) {
-        if (!DefaultConfig.serverAiThrottleEnabled) return;
+    if (!DefaultConfig.Server.AI.throttleEnabled) return;
         // Compute load factor from adaptive extra drop range
-        double load = Math.min(1.0, Math.max(0.0, ServerAdaptiveTuner.getExtraDrop() / Math.max(1e-9, DefaultConfig.serverAdaptiveMaxExtraDrop)));
-        double p = load * DefaultConfig.serverAiThrottleProbAtFullLoad;
+    double load = Math.min(1.0, Math.max(0.0, ServerAdaptiveTuner.getExtraDrop() / Math.max(1e-9, DefaultConfig.Server.Adaptive.maxExtraDrop)));
+    double p = load * DefaultConfig.Server.AI.throttleProbAtFullLoad;
         if (p > 0 && Math.random() < p) {
             // Skip this brain tick. Essential tasks (movement/combat) will resume next tick.
             ci.cancel();

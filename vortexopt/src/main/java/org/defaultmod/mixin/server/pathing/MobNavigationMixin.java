@@ -15,9 +15,9 @@ public abstract class MobNavigationMixin {
 
     @Inject(method = "recalculatePath()V", at = @At("HEAD"), cancellable = true, require = 0)
     private void vortexopt$cooldownRecalc(CallbackInfo ci) {
-        if (!DefaultConfig.serverPathRecalcCooldownEnabled) return;
+    if (!DefaultConfig.Server.Path.cooldownEnabled) return;
         long now = ServerClock.now();
-        if (vortexopt$lastRecalcTick + DefaultConfig.serverPathRecalcCooldownTicks > now) {
+    if (vortexopt$lastRecalcTick + DefaultConfig.Server.Path.cooldownTicks > now) {
             ci.cancel();
         } else {
             vortexopt$lastRecalcTick = now;

@@ -17,11 +17,11 @@ public final class ParticleBudget {
     }
 
     public static boolean shouldDrop() {
-        if (!DefaultConfig.particleBudgetingEnabled) return false;
+    if (!DefaultConfig.Client.Particles.enabled) return false;
         roll();
         int total = 0;
         for (int b : buckets) total += b;
-        return total > DefaultConfig.maxNewParticlesPerSecond && Math.random() < DefaultConfig.dropFraction;
+    return total > DefaultConfig.Client.Particles.maxNewPerSecond && Math.random() < DefaultConfig.Client.Particles.dropFraction;
     }
 
     private static void roll() {

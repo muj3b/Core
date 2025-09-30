@@ -1,318 +1,308 @@
 package org.defaultmod.config;
 
-import java.io.File;
+import net.fabricmc.loader.api.FabricLoader;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Properties;
+import java.util.function.Consumer;
+import java.util.function.Supplier;
 
 public final class DefaultConfig {
     private static final String FILE_NAME = "default.properties";
+    private static final String OLD_FILE_NAME = "vortexopt.properties";
+    private static final Logger LOGGER = LoggerFactory.getLogger(DefaultConfig.class);
 
-    public static boolean particleBudgetingEnabled = true;
-    public static int maxNewParticlesPerSecond = 800; // global budget across all types
-    public static double dropFraction = 0.5; // when over budget, drop this fraction of new particles
-    public static double particleMaxDistance = 64.0; // blocks; beyond this, extra drop bias may apply
-    public static double particleOffscreenBonusDrop = 0.5; // add'l drop probability when offscreen
-    public static double particleDistanceBonusDrop = 0.5; // add'l drop probability when beyond max distance
+    private static final List<ConfigProperty<?>> properties = new ArrayList<>();
 
-    public static boolean mathLutEnabled = true; // enable FastTrig via mixin
-    public static boolean entityCollisionCacheEnabled = true; // cache trivial inside-wall checks per tick
+    public static final class Client {
+        public static final class Particles {
+            private static final String PREFIX = "client.particles.";
+            public static boolean enabled = true;
+            public static int maxNewPerSecond = 800;
+            public static double dropFraction = 0.5;
+            public static double maxDistance = 64.0;
+            public static double offscreenBonusDrop = 0.5;
+            public static double distanceBonusDrop = 0.5;
 
-    public static boolean adaptiveEnabled = true;
-    public static int adaptiveTargetFps = 60;
-    public static double adaptiveMinExtraDrop = 0.0;
-    public static double adaptiveMaxExtraDrop = 0.4;
-    public static double adaptiveResponse = 0.1; // tuning factor
+            public static final class DimensionBonuses {
+                private static final String PREFIX = Client.Particles.PREFIX + "dimension_bonuses.";
+                public static boolean enabled = true;
+                public static double overworld = 0.0;
+                public static double nether = 0.05;
+                public static double end = 0.03;
+            }
+        }
 
-    // Server-side knobs
-    public static boolean serverParticlesEnabled = true;
-    public static double serverParticlesDropFraction = 0.25; // base drop for server-sent particles
-    public static boolean serverDisableSprintingParticles = true; // visually identical purpose, lower network/CPU
+        public static final class Adaptive {
+            private static final String PREFIX = "client.adaptive.";
+            public static boolean enabled = true;
+            public static int targetFps = 60;
+            public static double minExtraDrop = 0.0;
+            public static double maxExtraDrop = 0.4;
+            public static double response = 0.1;
+        }
 
-    public static boolean serverAdaptiveEnabled = true;
-    public static int serverAdaptiveTargetTps = 20;
-    public static double serverAdaptiveMinExtraDrop = 0.0;
-    public static double serverAdaptiveMaxExtraDrop = 0.5;
-    public static double serverAdaptiveResponse = 0.15;
+        public static final class Entity {
+            public static final class Tick {
+                private static final String PREFIX = "client.entity_tick.";
+                public static boolean throttleEnabled = true;
+                public static double offscreenSkipChance = 0.2;
+                public static double farSkipChance = 0.4;
+                public static double farDistance = 64.0;
+            }
+        }
 
-    // AI/Pathfinding/randomevents
-    public static boolean serverAiThrottleEnabled = false;
-    public static double serverAiThrottleProbAtFullLoad = 0.35; // skip brain tick with this prob at full load
-    public static boolean serverPathRecalcCooldownEnabled = true;
-    public static int serverPathRecalcCooldownTicks = 10;
-    public static boolean serverRandomTickScaleEnabled = true;
-    public static double serverRandomTickMinFraction = 0.5; // never scale below this fraction
+        public static final class ChunkRebuild {
+            private static final String PREFIX = "client.chunk_rebuild.";
+            public static boolean budgetEnabled = true;
+            public static int rebuildsPerFrame = 6;
+        }
+    }
 
-    // Item merge tweaks
-    public static boolean serverItemMergeCooldownEnabled = true;
-    public static int serverItemMergeCooldownTicks = 5;
+    public static final class Server {
+        public static final class Particles {
+            private static final String PREFIX = "server.particles.";
+            public static boolean enabled = true;
+            public static double dropFraction = 0.25;
+            public static boolean disableSprinting = true;
 
-    // Dimension-specific particle bonuses
-    public static boolean serverParticlesDimensionBonuses = true;
-    public static double serverParticlesDropBonusOverworld = 0.0;
-    public static double serverParticlesDropBonusNether = 0.1;
-    public static double serverParticlesDropBonusEnd = 0.05;
+            public static final class DimensionBonuses {
+                private static final String PREFIX = Server.Particles.PREFIX + "dimension_bonuses.";
+                public static boolean enabled = true;
+                public static double overworld = 0.0;
+                public static double nether = 0.1;
+                public static double end = 0.05;
+            }
+        }
 
-    // Metrics
-    public static boolean metricsEnabled = true;
-    public static int metricsClientLogSeconds = 5;
-    public static int metricsServerLogSeconds = 5;
+        public static final class Adaptive {
+            private static final String PREFIX = "server.adaptive.";
+            public static boolean enabled = true;
+            public static int targetTps = 20;
+            public static double minExtraDrop = 0.0;
+            public static double maxExtraDrop = 0.5;
+            public static double response = 0.15;
+        }
 
-    // Hopper idle skip
-    public static boolean serverHopperIdleSkipEnabled = true;
-    public static int serverHopperIdleCheckIntervalTicks = 8;
+        public static final class AI {
+            private static final String PREFIX = "server.ai.";
+            public static boolean throttleEnabled = false;
+            public static double throttleProbAtFullLoad = 0.35;
+        }
 
-    // Client-side dimension particle bonuses
-    public static boolean clientParticlesDimensionBonuses = true;
-    public static double clientParticlesDropBonusOverworld = 0.0;
-    public static double clientParticlesDropBonusNether = 0.05;
-    public static double clientParticlesDropBonusEnd = 0.03;
+        public static final class Path {
+            private static final String PREFIX = "server.path.";
+            public static boolean cooldownEnabled = true;
+            public static int cooldownTicks = 10;
+        }
 
-    // Client-side offscreen entity tick throttling (visual-only)
-    public static boolean clientEntityTickThrottleEnabled = true;
-    public static double clientEntityOffscreenSkipChance = 0.2;
-    public static double clientEntityFarSkipChance = 0.4;
-    public static double clientEntityFarDistance = 64.0;
+        public static final class RandomTicks {
+            private static final String PREFIX = "server.randomticks.";
+            public static boolean scaleEnabled = true;
+            public static double minFraction = 0.5;
+        }
 
-    // Client chunk rebuild budgeting
-    public static boolean clientChunkRebuildBudgetEnabled = true;
-    public static int clientChunkRebuildsPerFrame = 6;
+        public static final class Items {
+            private static final String PREFIX = "server.items.";
+            public static boolean mergeCooldownEnabled = true;
+            public static int mergeCooldownTicks = 5;
+        }
+
+        public static final class Hopper {
+            private static final String PREFIX = "server.hopper.";
+            public static boolean idleSkipEnabled = true;
+            public static int idleCheckIntervalTicks = 8;
+        }
+    }
+
+    public static final class Metrics {
+        private static final String PREFIX = "metrics.";
+        public static boolean enabled = true;
+        public static int clientLogSeconds = 5;
+        public static int serverLogSeconds = 5;
+    }
+
+    public static boolean mathLutEnabled = true;
+    public static boolean entityCollisionCacheEnabled = true;
+
+    static {
+        // Client
+        register(Client.Particles.PREFIX + "enabled", b -> Client.Particles.enabled = b, () -> Client.Particles.enabled);
+        register(Client.Particles.PREFIX + "max_new_per_second", i -> Client.Particles.maxNewPerSecond = i, () -> Client.Particles.maxNewPerSecond);
+        register(Client.Particles.PREFIX + "drop_fraction", d -> Client.Particles.dropFraction = d, () -> Client.Particles.dropFraction);
+        register(Client.Particles.PREFIX + "max_distance", d -> Client.Particles.maxDistance = d, () -> Client.Particles.maxDistance);
+        register(Client.Particles.PREFIX + "offscreen_bonus_drop", d -> Client.Particles.offscreenBonusDrop = d, () -> Client.Particles.offscreenBonusDrop);
+        register(Client.Particles.PREFIX + "distance_bonus_drop", d -> Client.Particles.distanceBonusDrop = d, () -> Client.Particles.distanceBonusDrop);
+
+        register(Client.Particles.DimensionBonuses.PREFIX + "enabled", b -> Client.Particles.DimensionBonuses.enabled = b, () -> Client.Particles.DimensionBonuses.enabled);
+        register(Client.Particles.DimensionBonuses.PREFIX + "overworld", d -> Client.Particles.DimensionBonuses.overworld = d, () -> Client.Particles.DimensionBonuses.overworld);
+        register(Client.Particles.DimensionBonuses.PREFIX + "nether", d -> Client.Particles.DimensionBonuses.nether = d, () -> Client.Particles.DimensionBonuses.nether);
+        register(Client.Particles.DimensionBonuses.PREFIX + "end", d -> Client.Particles.DimensionBonuses.end = d, () -> Client.Particles.DimensionBonuses.end);
+
+        register(Client.Adaptive.PREFIX + "enabled", b -> Client.Adaptive.enabled = b, () -> Client.Adaptive.enabled);
+        register(Client.Adaptive.PREFIX + "target_fps", i -> Client.Adaptive.targetFps = i, () -> Client.Adaptive.targetFps);
+        register(Client.Adaptive.PREFIX + "min_extra_drop", d -> Client.Adaptive.minExtraDrop = d, () -> Client.Adaptive.minExtraDrop);
+        register(Client.Adaptive.PREFIX + "max_extra_drop", d -> Client.Adaptive.maxExtraDrop = d, () -> Client.Adaptive.maxExtraDrop);
+        register(Client.Adaptive.PREFIX + "response", d -> Client.Adaptive.response = d, () -> Client.Adaptive.response);
+
+        register(Client.Entity.Tick.PREFIX + "throttle.enabled", b -> Client.Entity.Tick.throttleEnabled = b, () -> Client.Entity.Tick.throttleEnabled);
+        register(Client.Entity.Tick.PREFIX + "throttle.offscreen_skip_chance", d -> Client.Entity.Tick.offscreenSkipChance = d, () -> Client.Entity.Tick.offscreenSkipChance);
+        register(Client.Entity.Tick.PREFIX + "throttle.far_skip_chance", d -> Client.Entity.Tick.farSkipChance = d, () -> Client.Entity.Tick.farSkipChance);
+        register(Client.Entity.Tick.PREFIX + "throttle.far_distance", d -> Client.Entity.Tick.farDistance = d, () -> Client.Entity.Tick.farDistance);
+
+        register(Client.ChunkRebuild.PREFIX + "budget.enabled", b -> Client.ChunkRebuild.budgetEnabled = b, () -> Client.ChunkRebuild.budgetEnabled);
+        register(Client.ChunkRebuild.PREFIX + "budget.per_frame", i -> Client.ChunkRebuild.rebuildsPerFrame = i, () -> Client.ChunkRebuild.rebuildsPerFrame);
+
+        // Server
+        register(Server.Particles.PREFIX + "enabled", b -> Server.Particles.enabled = b, () -> Server.Particles.enabled);
+        register(Server.Particles.PREFIX + "drop_fraction", d -> Server.Particles.dropFraction = d, () -> Server.Particles.dropFraction);
+        register(Server.Particles.PREFIX + "disable_sprinting", b -> Server.Particles.disableSprinting = b, () -> Server.Particles.disableSprinting);
+
+        register(Server.Particles.DimensionBonuses.PREFIX + "enabled", b -> Server.Particles.DimensionBonuses.enabled = b, () -> Server.Particles.DimensionBonuses.enabled);
+        register(Server.Particles.DimensionBonuses.PREFIX + "overworld", d -> Server.Particles.DimensionBonuses.overworld = d, () -> Server.Particles.DimensionBonuses.overworld);
+        register(Server.Particles.DimensionBonuses.PREFIX + "nether", d -> Server.Particles.DimensionBonuses.nether = d, () -> Server.Particles.DimensionBonuses.nether);
+        register(Server.Particles.DimensionBonuses.PREFIX + "end", d -> Server.Particles.DimensionBonuses.end = d, () -> Server.Particles.DimensionBonuses.end);
+
+        register(Server.Adaptive.PREFIX + "enabled", b -> Server.Adaptive.enabled = b, () -> Server.Adaptive.enabled);
+        register(Server.Adaptive.PREFIX + "target_tps", i -> Server.Adaptive.targetTps = i, () -> Server.Adaptive.targetTps);
+        register(Server.Adaptive.PREFIX + "min_extra_drop", d -> Server.Adaptive.minExtraDrop = d, () -> Server.Adaptive.minExtraDrop);
+        register(Server.Adaptive.PREFIX + "max_extra_drop", d -> Server.Adaptive.maxExtraDrop = d, () -> Server.Adaptive.maxExtraDrop);
+        register(Server.Adaptive.PREFIX + "response", d -> Server.Adaptive.response = d, () -> Server.Adaptive.response);
+
+        register(Server.AI.PREFIX + "throttle.enabled", b -> Server.AI.throttleEnabled = b, () -> Server.AI.throttleEnabled);
+        register(Server.AI.PREFIX + "throttle.prob_full_load", d -> Server.AI.throttleProbAtFullLoad = d, () -> Server.AI.throttleProbAtFullLoad);
+
+        register(Server.Path.PREFIX + "cooldown.enabled", b -> Server.Path.cooldownEnabled = b, () -> Server.Path.cooldownEnabled);
+        register(Server.Path.PREFIX + "cooldown.ticks", i -> Server.Path.cooldownTicks = i, () -> Server.Path.cooldownTicks);
+
+        register(Server.RandomTicks.PREFIX + "scale.enabled", b -> Server.RandomTicks.scaleEnabled = b, () -> Server.RandomTicks.scaleEnabled);
+        register(Server.RandomTicks.PREFIX + "min_fraction", d -> Server.RandomTicks.minFraction = d, () -> Server.RandomTicks.minFraction);
+
+        register(Server.Items.PREFIX + "merge.cooldown.enabled", b -> Server.Items.mergeCooldownEnabled = b, () -> Server.Items.mergeCooldownEnabled);
+        register(Server.Items.PREFIX + "merge.cooldown.ticks", i -> Server.Items.mergeCooldownTicks = i, () -> Server.Items.mergeCooldownTicks);
+
+        register(Server.Hopper.PREFIX + "idle_skip.enabled", b -> Server.Hopper.idleSkipEnabled = b, () -> Server.Hopper.idleSkipEnabled);
+        register(Server.Hopper.PREFIX + "idle_skip.interval_ticks", i -> Server.Hopper.idleCheckIntervalTicks = i, () -> Server.Hopper.idleCheckIntervalTicks);
+
+        // Metrics
+        register(Metrics.PREFIX + "enabled", b -> Metrics.enabled = b, () -> Metrics.enabled);
+        register(Metrics.PREFIX + "client.log_seconds", i -> Metrics.clientLogSeconds = i, () -> Metrics.clientLogSeconds);
+        register(Metrics.PREFIX + "server.log_seconds", i -> Metrics.serverLogSeconds = i, () -> Metrics.serverLogSeconds);
+
+        // Misc
+        register("math.lut.enabled", b -> mathLutEnabled = b, () -> mathLutEnabled);
+        register("entity.collision.cache_inside_wall", b -> entityCollisionCacheEnabled = b, () -> entityCollisionCacheEnabled);
+    }
 
     private DefaultConfig() {}
 
     public static void load() {
-        try {
-            Path configDir = getConfigDir();
-            Files.createDirectories(configDir);
-            Path file = configDir.resolve(FILE_NAME);
-            Properties props = new Properties();
-            if (Files.exists(file)) {
-                try (FileInputStream fis = new FileInputStream(file.toFile())) {
-                    props.load(fis);
-                }
+        Path configFile = getConfigPath();
+        Path oldConfigFile = configFile.getParent().resolve(OLD_FILE_NAME);
+
+        if (Files.exists(oldConfigFile) && !Files.exists(configFile)) {
+            try {
+                Files.move(oldConfigFile, configFile);
+                LOGGER.info("Migrated {} to {}", OLD_FILE_NAME, FILE_NAME);
+            } catch (IOException e) {
+                LOGGER.error("Failed to migrate config file", e);
             }
-
-            particleBudgetingEnabled = Boolean.parseBoolean(props.getProperty("particles.enabled", String.valueOf(particleBudgetingEnabled)));
-            maxNewParticlesPerSecond = parseInt(props.getProperty("particles.max_new_per_second"), maxNewParticlesPerSecond);
-            dropFraction = parseDouble(props.getProperty("particles.drop_fraction"), dropFraction);
-            particleMaxDistance = parseDouble(props.getProperty("particles.max_distance"), particleMaxDistance);
-            particleOffscreenBonusDrop = parseDouble(props.getProperty("particles.offscreen_bonus_drop"), particleOffscreenBonusDrop);
-            particleDistanceBonusDrop = parseDouble(props.getProperty("particles.distance_bonus_drop"), particleDistanceBonusDrop);
-
-            mathLutEnabled = Boolean.parseBoolean(props.getProperty("math.lut.enabled", String.valueOf(mathLutEnabled)));
-            entityCollisionCacheEnabled = Boolean.parseBoolean(props.getProperty("entity.collision.cache_inside_wall", String.valueOf(entityCollisionCacheEnabled)));
-
-            adaptiveEnabled = Boolean.parseBoolean(props.getProperty("adaptive.enabled", String.valueOf(adaptiveEnabled)));
-            adaptiveTargetFps = parseInt(props.getProperty("adaptive.target_fps"), adaptiveTargetFps);
-            adaptiveMinExtraDrop = parseDouble(props.getProperty("adaptive.min_extra_drop"), adaptiveMinExtraDrop);
-            adaptiveMaxExtraDrop = parseDouble(props.getProperty("adaptive.max_extra_drop"), adaptiveMaxExtraDrop);
-            adaptiveResponse = parseDouble(props.getProperty("adaptive.response"), adaptiveResponse);
-
-            // write back to ensure defaults are present
-            props.setProperty("particles.enabled", String.valueOf(particleBudgetingEnabled));
-            props.setProperty("particles.max_new_per_second", String.valueOf(maxNewParticlesPerSecond));
-            props.setProperty("particles.drop_fraction", String.valueOf(dropFraction));
-            props.setProperty("particles.max_distance", String.valueOf(particleMaxDistance));
-            props.setProperty("particles.offscreen_bonus_drop", String.valueOf(particleOffscreenBonusDrop));
-            props.setProperty("particles.distance_bonus_drop", String.valueOf(particleDistanceBonusDrop));
-
-            props.setProperty("math.lut.enabled", String.valueOf(mathLutEnabled));
-            props.setProperty("entity.collision.cache_inside_wall", String.valueOf(entityCollisionCacheEnabled));
-
-            props.setProperty("adaptive.enabled", String.valueOf(adaptiveEnabled));
-            props.setProperty("adaptive.target_fps", String.valueOf(adaptiveTargetFps));
-            props.setProperty("adaptive.min_extra_drop", String.valueOf(adaptiveMinExtraDrop));
-            props.setProperty("adaptive.max_extra_drop", String.valueOf(adaptiveMaxExtraDrop));
-            props.setProperty("adaptive.response", String.valueOf(adaptiveResponse));
-
-            // Server-side
-            serverParticlesEnabled = Boolean.parseBoolean(props.getProperty("server.particles.enabled", String.valueOf(serverParticlesEnabled)));
-            serverParticlesDropFraction = parseDouble(props.getProperty("server.particles.drop_fraction", String.valueOf(serverParticlesDropFraction)), serverParticlesDropFraction);
-            serverDisableSprintingParticles = Boolean.parseBoolean(props.getProperty("server.particles.disable_sprinting", String.valueOf(serverDisableSprintingParticles)));
-
-            serverAdaptiveEnabled = Boolean.parseBoolean(props.getProperty("server.adaptive.enabled", String.valueOf(serverAdaptiveEnabled)));
-            serverAdaptiveTargetTps = parseInt(props.getProperty("server.adaptive.target_tps"), serverAdaptiveTargetTps);
-            serverAdaptiveMinExtraDrop = parseDouble(props.getProperty("server.adaptive.min_extra_drop"), serverAdaptiveMinExtraDrop);
-            serverAdaptiveMaxExtraDrop = parseDouble(props.getProperty("server.adaptive.max_extra_drop"), serverAdaptiveMaxExtraDrop);
-            serverAdaptiveResponse = parseDouble(props.getProperty("server.adaptive.response"), serverAdaptiveResponse);
-
-            props.setProperty("server.particles.enabled", String.valueOf(serverParticlesEnabled));
-            props.setProperty("server.particles.drop_fraction", String.valueOf(serverParticlesDropFraction));
-            props.setProperty("server.particles.disable_sprinting", String.valueOf(serverDisableSprintingParticles));
-            props.setProperty("server.adaptive.enabled", String.valueOf(serverAdaptiveEnabled));
-            props.setProperty("server.adaptive.target_tps", String.valueOf(serverAdaptiveTargetTps));
-            props.setProperty("server.adaptive.min_extra_drop", String.valueOf(serverAdaptiveMinExtraDrop));
-            props.setProperty("server.adaptive.max_extra_drop", String.valueOf(serverAdaptiveMaxExtraDrop));
-            props.setProperty("server.adaptive.response", String.valueOf(serverAdaptiveResponse));
-
-            // AI/Pathfinding/random
-            serverAiThrottleEnabled = Boolean.parseBoolean(props.getProperty("server.ai.throttle.enabled", String.valueOf(serverAiThrottleEnabled)));
-            serverAiThrottleProbAtFullLoad = parseDouble(props.getProperty("server.ai.throttle.prob_full_load"), serverAiThrottleProbAtFullLoad);
-            serverPathRecalcCooldownEnabled = Boolean.parseBoolean(props.getProperty("server.path.cooldown.enabled", String.valueOf(serverPathRecalcCooldownEnabled)));
-            serverPathRecalcCooldownTicks = parseInt(props.getProperty("server.path.cooldown.ticks"), serverPathRecalcCooldownTicks);
-            serverRandomTickScaleEnabled = Boolean.parseBoolean(props.getProperty("server.randomticks.scale.enabled", String.valueOf(serverRandomTickScaleEnabled)));
-            serverRandomTickMinFraction = parseDouble(props.getProperty("server.randomticks.min_fraction"), serverRandomTickMinFraction);
-
-            props.setProperty("server.ai.throttle.enabled", String.valueOf(serverAiThrottleEnabled));
-            props.setProperty("server.ai.throttle.prob_full_load", String.valueOf(serverAiThrottleProbAtFullLoad));
-            props.setProperty("server.path.cooldown.enabled", String.valueOf(serverPathRecalcCooldownEnabled));
-            props.setProperty("server.path.cooldown.ticks", String.valueOf(serverPathRecalcCooldownTicks));
-            props.setProperty("server.randomticks.scale.enabled", String.valueOf(serverRandomTickScaleEnabled));
-            props.setProperty("server.randomticks.min_fraction", String.valueOf(serverRandomTickMinFraction));
-
-            // Item merge
-            serverItemMergeCooldownEnabled = Boolean.parseBoolean(props.getProperty("server.items.merge.cooldown.enabled", String.valueOf(serverItemMergeCooldownEnabled)));
-            serverItemMergeCooldownTicks = parseInt(props.getProperty("server.items.merge.cooldown.ticks"), serverItemMergeCooldownTicks);
-            props.setProperty("server.items.merge.cooldown.enabled", String.valueOf(serverItemMergeCooldownEnabled));
-            props.setProperty("server.items.merge.cooldown.ticks", String.valueOf(serverItemMergeCooldownTicks));
-
-            // Dimension particle bonuses
-            serverParticlesDimensionBonuses = Boolean.parseBoolean(props.getProperty("server.particles.dimension_bonuses.enabled", String.valueOf(serverParticlesDimensionBonuses)));
-            serverParticlesDropBonusOverworld = parseDouble(props.getProperty("server.particles.dimension_bonuses.overworld"), serverParticlesDropBonusOverworld);
-            serverParticlesDropBonusNether = parseDouble(props.getProperty("server.particles.dimension_bonuses.nether"), serverParticlesDropBonusNether);
-            serverParticlesDropBonusEnd = parseDouble(props.getProperty("server.particles.dimension_bonuses.end"), serverParticlesDropBonusEnd);
-            props.setProperty("server.particles.dimension_bonuses.enabled", String.valueOf(serverParticlesDimensionBonuses));
-            props.setProperty("server.particles.dimension_bonuses.overworld", String.valueOf(serverParticlesDropBonusOverworld));
-            props.setProperty("server.particles.dimension_bonuses.nether", String.valueOf(serverParticlesDropBonusNether));
-            props.setProperty("server.particles.dimension_bonuses.end", String.valueOf(serverParticlesDropBonusEnd));
-
-            // Metrics
-            metricsEnabled = Boolean.parseBoolean(props.getProperty("metrics.enabled", String.valueOf(metricsEnabled)));
-            metricsClientLogSeconds = parseInt(props.getProperty("metrics.client.log_seconds"), metricsClientLogSeconds);
-            metricsServerLogSeconds = parseInt(props.getProperty("metrics.server.log_seconds"), metricsServerLogSeconds);
-            props.setProperty("metrics.enabled", String.valueOf(metricsEnabled));
-            props.setProperty("metrics.client.log_seconds", String.valueOf(metricsClientLogSeconds));
-            props.setProperty("metrics.server.log_seconds", String.valueOf(metricsServerLogSeconds));
-
-            // Hopper
-            serverHopperIdleSkipEnabled = Boolean.parseBoolean(props.getProperty("server.hopper.idle_skip.enabled", String.valueOf(serverHopperIdleSkipEnabled)));
-            serverHopperIdleCheckIntervalTicks = parseInt(props.getProperty("server.hopper.idle_skip.interval_ticks"), serverHopperIdleCheckIntervalTicks);
-            props.setProperty("server.hopper.idle_skip.enabled", String.valueOf(serverHopperIdleSkipEnabled));
-            props.setProperty("server.hopper.idle_skip.interval_ticks", String.valueOf(serverHopperIdleCheckIntervalTicks));
-
-            // Client dimension particle bonuses
-            clientParticlesDimensionBonuses = Boolean.parseBoolean(props.getProperty("client.particles.dimension_bonuses.enabled", String.valueOf(clientParticlesDimensionBonuses)));
-            clientParticlesDropBonusOverworld = parseDouble(props.getProperty("client.particles.dimension_bonuses.overworld"), clientParticlesDropBonusOverworld);
-            clientParticlesDropBonusNether = parseDouble(props.getProperty("client.particles.dimension_bonuses.nether"), clientParticlesDropBonusNether);
-            clientParticlesDropBonusEnd = parseDouble(props.getProperty("client.particles.dimension_bonuses.end"), clientParticlesDropBonusEnd);
-            props.setProperty("client.particles.dimension_bonuses.enabled", String.valueOf(clientParticlesDimensionBonuses));
-            props.setProperty("client.particles.dimension_bonuses.overworld", String.valueOf(clientParticlesDropBonusOverworld));
-            props.setProperty("client.particles.dimension_bonuses.nether", String.valueOf(clientParticlesDropBonusNether));
-            props.setProperty("client.particles.dimension_bonuses.end", String.valueOf(clientParticlesDropBonusEnd));
-
-            // Client entity tick throttle
-            clientEntityTickThrottleEnabled = Boolean.parseBoolean(props.getProperty("client.entity_tick.throttle.enabled", String.valueOf(clientEntityTickThrottleEnabled)));
-            clientEntityOffscreenSkipChance = parseDouble(props.getProperty("client.entity_tick.throttle.offscreen_skip_chance"), clientEntityOffscreenSkipChance);
-            clientEntityFarSkipChance = parseDouble(props.getProperty("client.entity_tick.throttle.far_skip_chance"), clientEntityFarSkipChance);
-            clientEntityFarDistance = parseDouble(props.getProperty("client.entity_tick.throttle.far_distance"), clientEntityFarDistance);
-            props.setProperty("client.entity_tick.throttle.enabled", String.valueOf(clientEntityTickThrottleEnabled));
-            props.setProperty("client.entity_tick.throttle.offscreen_skip_chance", String.valueOf(clientEntityOffscreenSkipChance));
-            props.setProperty("client.entity_tick.throttle.far_skip_chance", String.valueOf(clientEntityFarSkipChance));
-            props.setProperty("client.entity_tick.throttle.far_distance", String.valueOf(clientEntityFarDistance));
-
-            // Client chunk rebuild budgeting
-            props.setProperty("client.chunk_rebuild.budget.enabled", String.valueOf(clientChunkRebuildBudgetEnabled));
-            props.setProperty("client.chunk_rebuild.budget.per_frame", String.valueOf(clientChunkRebuildsPerFrame));
-
-            // Client chunk rebuild budgeting
-            clientChunkRebuildBudgetEnabled = Boolean.parseBoolean(props.getProperty("client.chunk_rebuild.budget.enabled", String.valueOf(clientChunkRebuildBudgetEnabled)));
-            clientChunkRebuildsPerFrame = parseInt(props.getProperty("client.chunk_rebuild.budget.per_frame"), clientChunkRebuildsPerFrame);
-            props.setProperty("client.chunk_rebuild.budget.enabled", String.valueOf(clientChunkRebuildBudgetEnabled));
-            props.setProperty("client.chunk_rebuild.budget.per_frame", String.valueOf(clientChunkRebuildsPerFrame));
-            try (FileOutputStream fos = new FileOutputStream(file.toFile())) {
-                props.store(fos, "DefaultMod configuration");
-            }
-        } catch (IOException e) {
-            // Non-fatal: keep defaults on failure
         }
+
+        Properties props = new Properties();
+        if (Files.exists(configFile)) {
+            try (FileInputStream fis = new FileInputStream(configFile.toFile())) {
+                props.load(fis);
+            } catch (IOException e) {
+                LOGGER.error("Failed to load config file", e);
+            }
+        }
+
+        for (ConfigProperty<?> property : properties) {
+            property.load(props);
+        }
+
+        save();
     }
 
     public static void save() {
-        try {
-            Path configDir = getConfigDir();
-            Files.createDirectories(configDir);
-            Path file = configDir.resolve(FILE_NAME);
-            Properties props = new Properties();
-            // mirror of fields to props
-            props.setProperty("particles.enabled", String.valueOf(particleBudgetingEnabled));
-            props.setProperty("particles.max_new_per_second", String.valueOf(maxNewParticlesPerSecond));
-            props.setProperty("particles.drop_fraction", String.valueOf(dropFraction));
-            props.setProperty("particles.max_distance", String.valueOf(particleMaxDistance));
-            props.setProperty("particles.offscreen_bonus_drop", String.valueOf(particleOffscreenBonusDrop));
-            props.setProperty("particles.distance_bonus_drop", String.valueOf(particleDistanceBonusDrop));
+        Path configFile = getConfigPath();
+        Properties props = new Properties();
 
-            props.setProperty("math.lut.enabled", String.valueOf(mathLutEnabled));
-            props.setProperty("entity.collision.cache_inside_wall", String.valueOf(entityCollisionCacheEnabled));
+        for (ConfigProperty<?> property : properties) {
+            property.save(props);
+        }
 
-            props.setProperty("adaptive.enabled", String.valueOf(adaptiveEnabled));
-            props.setProperty("adaptive.target_fps", String.valueOf(adaptiveTargetFps));
-            props.setProperty("adaptive.min_extra_drop", String.valueOf(adaptiveMinExtraDrop));
-            props.setProperty("adaptive.max_extra_drop", String.valueOf(adaptiveMaxExtraDrop));
-            props.setProperty("adaptive.response", String.valueOf(adaptiveResponse));
+        try (FileOutputStream fos = new FileOutputStream(configFile.toFile())) {
+            props.store(fos, "DefaultMod configuration");
+        } catch (IOException e) {
+            LOGGER.error("Failed to save config file", e);
+        }
+    }
 
-            props.setProperty("server.particles.enabled", String.valueOf(serverParticlesEnabled));
-            props.setProperty("server.particles.drop_fraction", String.valueOf(serverParticlesDropFraction));
-            props.setProperty("server.particles.disable_sprinting", String.valueOf(serverDisableSprintingParticles));
+    private static Path getConfigPath() {
+        return FabricLoader.getInstance().getConfigDir().resolve(FILE_NAME);
+    }
 
-            props.setProperty("server.adaptive.enabled", String.valueOf(serverAdaptiveEnabled));
-            props.setProperty("server.adaptive.target_tps", String.valueOf(serverAdaptiveTargetTps));
-            props.setProperty("server.adaptive.min_extra_drop", String.valueOf(serverAdaptiveMinExtraDrop));
-            props.setProperty("server.adaptive.max_extra_drop", String.valueOf(serverAdaptiveMaxExtraDrop));
-            props.setProperty("server.adaptive.response", String.valueOf(serverAdaptiveResponse));
+    private static <T> void register(String key, Consumer<T> setter, Supplier<T> getter) {
+        properties.add(new ConfigProperty<>(key, setter, getter));
+    }
 
-            props.setProperty("server.ai.throttle.enabled", String.valueOf(serverAiThrottleEnabled));
-            props.setProperty("server.ai.throttle.prob_full_load", String.valueOf(serverAiThrottleProbAtFullLoad));
-            props.setProperty("server.path.cooldown.enabled", String.valueOf(serverPathRecalcCooldownEnabled));
-            props.setProperty("server.path.cooldown.ticks", String.valueOf(serverPathRecalcCooldownTicks));
-            props.setProperty("server.randomticks.scale.enabled", String.valueOf(serverRandomTickScaleEnabled));
-            props.setProperty("server.randomticks.min_fraction", String.valueOf(serverRandomTickMinFraction));
+    private static class ConfigProperty<T> {
+        private final String key;
+        private final Consumer<T> setter;
+        private final Supplier<T> getter;
+        private final T defaultValue;
 
-            props.setProperty("server.items.merge.cooldown.enabled", String.valueOf(serverItemMergeCooldownEnabled));
-            props.setProperty("server.items.merge.cooldown.ticks", String.valueOf(serverItemMergeCooldownTicks));
+        ConfigProperty(String key, Consumer<T> setter, Supplier<T> getter) {
+            this.key = key;
+            this.setter = setter;
+            this.getter = getter;
+            this.defaultValue = getter.get();
+        }
 
-            props.setProperty("server.particles.dimension_bonuses.enabled", String.valueOf(serverParticlesDimensionBonuses));
-            props.setProperty("server.particles.dimension_bonuses.overworld", String.valueOf(serverParticlesDropBonusOverworld));
-            props.setProperty("server.particles.dimension_bonuses.nether", String.valueOf(serverParticlesDropBonusNether));
-            props.setProperty("server.particles.dimension_bonuses.end", String.valueOf(serverParticlesDropBonusEnd));
+        void load(Properties props) {
+            setter.accept(parse(props.getProperty(key, String.valueOf(defaultValue))));
+        }
 
-            props.setProperty("metrics.enabled", String.valueOf(metricsEnabled));
-            props.setProperty("metrics.client.log_seconds", String.valueOf(metricsClientLogSeconds));
-            props.setProperty("metrics.server.log_seconds", String.valueOf(metricsServerLogSeconds));
+        void save(Properties props) {
+            props.setProperty(key, String.valueOf(getter.get()));
+        }
 
-            props.setProperty("server.hopper.idle_skip.enabled", String.valueOf(serverHopperIdleSkipEnabled));
-            props.setProperty("server.hopper.idle_skip.interval_ticks", String.valueOf(serverHopperIdleCheckIntervalTicks));
-
-            // Client dimension particle bonuses
-            props.setProperty("client.particles.dimension_bonuses.enabled", String.valueOf(clientParticlesDimensionBonuses));
-            props.setProperty("client.particles.dimension_bonuses.overworld", String.valueOf(clientParticlesDropBonusOverworld));
-            props.setProperty("client.particles.dimension_bonuses.nether", String.valueOf(clientParticlesDropBonusNether));
-            props.setProperty("client.particles.dimension_bonuses.end", String.valueOf(clientParticlesDropBonusEnd));
-
-            // Client entity tick throttle
-            props.setProperty("client.entity_tick.throttle.enabled", String.valueOf(clientEntityTickThrottleEnabled));
-            props.setProperty("client.entity_tick.throttle.offscreen_skip_chance", String.valueOf(clientEntityOffscreenSkipChance));
-            props.setProperty("client.entity_tick.throttle.far_skip_chance", String.valueOf(clientEntityFarSkipChance));
-            props.setProperty("client.entity_tick.throttle.far_distance", String.valueOf(clientEntityFarDistance));
-
-            try (FileOutputStream fos = new FileOutputStream(file.toFile())) {
-                props.store(fos, "DefaultMod configuration");
+        @SuppressWarnings("unchecked")
+        private T parse(String value) {
+            if (defaultValue instanceof Boolean) {
+                return (T) Boolean.valueOf(value);
+            } else if (defaultValue instanceof Integer) {
+                return (T) (Integer) parseInt(value, (Integer) defaultValue);
+            } else if (defaultValue instanceof Double) {
+                return (T) (Double) parseDouble(value, (Double) defaultValue);
             }
-        } catch (IOException ignored) { }
+            return (T) value;
+        }
     }
 
     private static int parseInt(String v, int def) {
-        try { return Integer.parseInt(v); } catch (Exception e) { return def; }
-    }
-    private static double parseDouble(String v, double def) {
-        try { return Double.parseDouble(v); } catch (Exception e) { return def; }
+        try {
+            return Integer.parseInt(v);
+        } catch (NumberFormatException e) {
+            return def;
+        }
     }
 
-    private static Path getConfigDir() {
-        String userHome = System.getProperty("user.home");
-        // Fallback to .minecraft/config for simplicity; Fabric loader also exposes a config dir, but using MC path avoids extra deps
-        return Path.of(userHome, ".minecraft", "config");
+    private static double parseDouble(String v, double def) {
+        try {
+            return Double.parseDouble(v);
+        } catch (NumberFormatException e) {
+            return def;
+        }
     }
 }

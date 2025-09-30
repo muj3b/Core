@@ -22,27 +22,27 @@ public class DefaultVideoScreen extends Screen {
         int w = 320; int h = 20;
 
         // Governor
-        this.addDrawableChild(ButtonWidget.builder(toggle("Governor", DefaultConfig.adaptiveEnabled), b -> {
-            DefaultConfig.adaptiveEnabled = !DefaultConfig.adaptiveEnabled;
-            b.setMessage(toggle("Governor", DefaultConfig.adaptiveEnabled));
+    this.addDrawableChild(ButtonWidget.builder(toggle("Governor", DefaultConfig.Client.Adaptive.enabled), b -> {
+        DefaultConfig.Client.Adaptive.enabled = !DefaultConfig.Client.Adaptive.enabled;
+        b.setMessage(toggle("Governor", DefaultConfig.Client.Adaptive.enabled));
         }).dimensions(x, y, w, h).build()); y += 24;
 
-        this.addDrawableChild(new SimpleSlider(x, y, w, h, Text.literal("Target FPS"), 20, 240, DefaultConfig.adaptiveTargetFps, v -> DefaultConfig.adaptiveTargetFps = v)); y += 24;
+    this.addDrawableChild(new SimpleSlider(x, y, w, h, Text.literal("Target FPS"), 20, 240, DefaultConfig.Client.Adaptive.targetFps, v -> DefaultConfig.Client.Adaptive.targetFps = v)); y += 24;
 
         // Particle management
-        this.addDrawableChild(ButtonWidget.builder(toggle("Particles", DefaultConfig.particleBudgetingEnabled), b -> {
-            DefaultConfig.particleBudgetingEnabled = !DefaultConfig.particleBudgetingEnabled;
-            b.setMessage(toggle("Particles", DefaultConfig.particleBudgetingEnabled));
+    this.addDrawableChild(ButtonWidget.builder(toggle("Particles", DefaultConfig.Client.Particles.enabled), b -> {
+        DefaultConfig.Client.Particles.enabled = !DefaultConfig.Client.Particles.enabled;
+        b.setMessage(toggle("Particles", DefaultConfig.Client.Particles.enabled));
         }).dimensions(x, y, w, h).build()); y += 24;
-        this.addDrawableChild(new SimpleSlider(x, y, w, h, Text.literal("Particle Budget"), 100, 4000, DefaultConfig.maxNewParticlesPerSecond, v -> DefaultConfig.maxNewParticlesPerSecond = v)); y += 24;
-        this.addDrawableChild(new SimpleSlider(x, y, w, h, Text.literal("Drop Fraction"), 0, 100, (int)(DefaultConfig.dropFraction*100), v -> DefaultConfig.dropFraction = v/100.0)).active = true; y += 24;
+    this.addDrawableChild(new SimpleSlider(x, y, w, h, Text.literal("Particle Budget"), 100, 4000, DefaultConfig.Client.Particles.maxNewPerSecond, v -> DefaultConfig.Client.Particles.maxNewPerSecond = v)); y += 24;
+    this.addDrawableChild(new SimpleSlider(x, y, w, h, Text.literal("Drop Fraction"), 0, 100, (int)(DefaultConfig.Client.Particles.dropFraction*100), v -> DefaultConfig.Client.Particles.dropFraction = v/100.0)).active = true; y += 24;
 
         // Chunk budget
-        this.addDrawableChild(ButtonWidget.builder(toggle("Chunk Rebuild Budget", DefaultConfig.clientChunkRebuildBudgetEnabled), b -> {
-            DefaultConfig.clientChunkRebuildBudgetEnabled = !DefaultConfig.clientChunkRebuildBudgetEnabled;
-            b.setMessage(toggle("Chunk Rebuild Budget", DefaultConfig.clientChunkRebuildBudgetEnabled));
+    this.addDrawableChild(ButtonWidget.builder(toggle("Chunk Rebuild Budget", DefaultConfig.Client.ChunkRebuild.budgetEnabled), b -> {
+        DefaultConfig.Client.ChunkRebuild.budgetEnabled = !DefaultConfig.Client.ChunkRebuild.budgetEnabled;
+        b.setMessage(toggle("Chunk Rebuild Budget", DefaultConfig.Client.ChunkRebuild.budgetEnabled));
         }).dimensions(x, y, w, h).build()); y += 24;
-        this.addDrawableChild(new SimpleSlider(x, y, w, h, Text.literal("Rebuilds per Frame"), 1, 20, DefaultConfig.clientChunkRebuildsPerFrame, v -> DefaultConfig.clientChunkRebuildsPerFrame = v)); y += 24;
+    this.addDrawableChild(new SimpleSlider(x, y, w, h, Text.literal("Rebuilds per Frame"), 1, 20, DefaultConfig.Client.ChunkRebuild.rebuildsPerFrame, v -> DefaultConfig.Client.ChunkRebuild.rebuildsPerFrame = v)); y += 24;
 
         // Vanilla game options quick controls
         var opt = MinecraftClient.getInstance().options;

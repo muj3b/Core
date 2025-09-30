@@ -58,20 +58,20 @@ public class ParticleManagerMixin {
         // Behind camera approx: dot(position vector) vs. facing vector
         boolean behind = (dx*look.x + dy*look.y + dz*look.z) < 0.0;
         if (behind) {
-            p += org.defaultmod.config.DefaultConfig.particleOffscreenBonusDrop;
+        p += org.defaultmod.config.DefaultConfig.Client.Particles.offscreenBonusDrop;
         }
-        if (dist2 > org.defaultmod.config.DefaultConfig.particleMaxDistance * org.defaultmod.config.DefaultConfig.particleMaxDistance) {
-            p += org.defaultmod.config.DefaultConfig.particleDistanceBonusDrop;
+    if (dist2 > org.defaultmod.config.DefaultConfig.Client.Particles.maxDistance * org.defaultmod.config.DefaultConfig.Client.Particles.maxDistance) {
+        p += org.defaultmod.config.DefaultConfig.Client.Particles.distanceBonusDrop;
         }
         // Dimension bias (client)
-        if (org.defaultmod.config.DefaultConfig.clientParticlesDimensionBonuses) {
+    if (org.defaultmod.config.DefaultConfig.Client.Particles.DimensionBonuses.enabled) {
             try {
                 net.minecraft.client.MinecraftClient mc = net.minecraft.client.MinecraftClient.getInstance();
                 if (mc != null && mc.world != null) {
                     String dim = mc.world.getRegistryKey().getValue().getPath();
-                    if ("overworld".equals(dim)) p += org.defaultmod.config.DefaultConfig.clientParticlesDropBonusOverworld;
-                    else if ("the_nether".equals(dim) || "nether".equals(dim)) p += org.defaultmod.config.DefaultConfig.clientParticlesDropBonusNether;
-                    else if ("the_end".equals(dim) || "end".equals(dim)) p += org.defaultmod.config.DefaultConfig.clientParticlesDropBonusEnd;
+                if ("overworld".equals(dim)) p += org.defaultmod.config.DefaultConfig.Client.Particles.DimensionBonuses.overworld;
+                else if ("the_nether".equals(dim) || "nether".equals(dim)) p += org.defaultmod.config.DefaultConfig.Client.Particles.DimensionBonuses.nether;
+                else if ("the_end".equals(dim) || "end".equals(dim)) p += org.defaultmod.config.DefaultConfig.Client.Particles.DimensionBonuses.end;
                 }
             } catch (Throwable ignored) {}
         }

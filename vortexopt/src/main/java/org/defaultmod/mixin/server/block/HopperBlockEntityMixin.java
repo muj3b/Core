@@ -20,7 +20,7 @@ public abstract class HopperBlockEntityMixin implements org.defaultmod.mixin.ser
 
     @Inject(method = "serverTick(Lnet/minecraft/world/World;Lnet/minecraft/util/math/BlockPos;Lnet/minecraft/block/state/BlockState;Lnet/minecraft/block/entity/HopperBlockEntity;)V", at = @At("HEAD"), cancellable = true, require = 0)
     private static void vortexopt$maybeSkipTick(World world, BlockPos pos, Object state, HopperBlockEntity hopper, CallbackInfo ci) {
-        if (!DefaultConfig.serverHopperIdleSkipEnabled) return;
+    if (!DefaultConfig.Server.Hopper.idleSkipEnabled) return;
         HopperBlockEntityMixin self = (HopperBlockEntityMixin) (Object) hopper;
         if (self.vortexopt$skipCheckCooldown > 0) {
             self.vortexopt$skipCheckCooldown--;
@@ -37,7 +37,7 @@ public abstract class HopperBlockEntityMixin implements org.defaultmod.mixin.ser
         }
         boolean hasInventoryAbove = world.getBlockEntity(above) instanceof net.minecraft.inventory.Inventory;
         if (!hasInventoryAbove && !hasItemAbove) {
-            self.vortexopt$skipCheckCooldown = Math.max(1, DefaultConfig.serverHopperIdleCheckIntervalTicks);
+        self.vortexopt$skipCheckCooldown = Math.max(1, DefaultConfig.Server.Hopper.idleCheckIntervalTicks);
             ci.cancel();
         }
     }

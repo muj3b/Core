@@ -14,13 +14,13 @@ public abstract class ItemEntityMergeMixin {
 
     @Inject(method = "tryMerge()Z", at = @At("HEAD"), cancellable = true, require = 0)
     private void vortexopt$cooldownMergeHead(CallbackInfoReturnable<Boolean> cir) {
-        if (!DefaultConfig.serverItemMergeCooldownEnabled) return;
+    if (!DefaultConfig.Server.Items.mergeCooldownEnabled) return;
         if (vortexopt$mergeCooldown > 0) {
             vortexopt$mergeCooldown--;
             cir.setReturnValue(false);
             org.defaultmod.runtime.Metrics.serverItemMergeSkips.incrementAndGet();
         } else {
-            vortexopt$mergeCooldown = DefaultConfig.serverItemMergeCooldownTicks;
+        vortexopt$mergeCooldown = DefaultConfig.Server.Items.mergeCooldownTicks;
         }
     }
 }

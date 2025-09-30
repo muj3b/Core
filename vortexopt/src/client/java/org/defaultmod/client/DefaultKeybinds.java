@@ -141,10 +141,10 @@ public final class DefaultKeybinds {
                 org.defaultmod.client.ui.DefaultHud.toggle();
             }
             while (incDrop.wasPressed()) {
-                org.defaultmod.config.DefaultConfig.dropFraction = Math.min(1.0, org.defaultmod.config.DefaultConfig.dropFraction + 0.05);
+        org.defaultmod.config.DefaultConfig.Client.Particles.dropFraction = Math.min(1.0, org.defaultmod.config.DefaultConfig.Client.Particles.dropFraction + 0.05);
             }
             while (decDrop.wasPressed()) {
-                org.defaultmod.config.DefaultConfig.dropFraction = Math.max(0.0, org.defaultmod.config.DefaultConfig.dropFraction - 0.05);
+        org.defaultmod.config.DefaultConfig.Client.Particles.dropFraction = Math.max(0.0, org.defaultmod.config.DefaultConfig.Client.Particles.dropFraction - 0.05);
             }
             while (toggleGraphs.wasPressed()) {
                 boolean g = org.defaultmod.client.ui.DefaultHud.isEnabled(); // call just to touch class
@@ -157,13 +157,13 @@ public final class DefaultKeybinds {
                 } catch (Throwable ignored) {}
             }
             while (incBudget.wasPressed()) {
-                org.defaultmod.config.DefaultConfig.maxNewParticlesPerSecond = Math.min(10000, org.defaultmod.config.DefaultConfig.maxNewParticlesPerSecond + 100);
+        org.defaultmod.config.DefaultConfig.Client.Particles.maxNewPerSecond = Math.min(10000, org.defaultmod.config.DefaultConfig.Client.Particles.maxNewPerSecond + 100);
             }
             while (decBudget.wasPressed()) {
-                org.defaultmod.config.DefaultConfig.maxNewParticlesPerSecond = Math.max(0, org.defaultmod.config.DefaultConfig.maxNewParticlesPerSecond - 100);
+        org.defaultmod.config.DefaultConfig.Client.Particles.maxNewPerSecond = Math.max(0, org.defaultmod.config.DefaultConfig.Client.Particles.maxNewPerSecond - 100);
             }
             while (toggleAdaptive.wasPressed()) {
-                org.defaultmod.config.DefaultConfig.adaptiveEnabled = !org.defaultmod.config.DefaultConfig.adaptiveEnabled;
+        org.defaultmod.config.DefaultConfig.Client.Adaptive.enabled = !org.defaultmod.config.DefaultConfig.Client.Adaptive.enabled;
             }
             while (toggleMathLut.wasPressed()) {
                 org.defaultmod.config.DefaultConfig.mathLutEnabled = !org.defaultmod.config.DefaultConfig.mathLutEnabled;

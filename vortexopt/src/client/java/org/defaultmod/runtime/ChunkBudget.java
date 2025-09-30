@@ -7,12 +7,12 @@ public final class ChunkBudget {
     private ChunkBudget() {}
 
     public static void onFrame() {
-        if (!DefaultConfig.clientChunkRebuildBudgetEnabled) return;
-        tokens = DefaultConfig.clientChunkRebuildsPerFrame;
+        if (!DefaultConfig.Client.ChunkRebuild.budgetEnabled) return;
+        tokens = DefaultConfig.Client.ChunkRebuild.rebuildsPerFrame;
     }
 
     public static boolean tryAcquire() {
-        if (!DefaultConfig.clientChunkRebuildBudgetEnabled) return true;
+        if (!DefaultConfig.Client.ChunkRebuild.budgetEnabled) return true;
         if (tokens > 0) { tokens--; return true; }
         return false;
     }
